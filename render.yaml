@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: saathi-ai-hub
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --prefix server && npm run build --prefix server && npm install --include=dev --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ALLOW_DEMO_FALLBACK
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true

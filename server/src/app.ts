@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'path';
+import fs from 'fs';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -77,6 +79,17 @@ export function createApp() {
   app.use('/api/conversations', conversationsRouter);
   app.use('/api/feedback', feedbackRoutes);
   app.use('/api/admin', adminRoutes);
+
+  // Serve built React SPA when deployed as a single full-stack Node service (e.g. Render)
+  const clientDistPath = path.resolve(__dirname, '..', '..', 'client', 'dist');
+  const clientIndexHtml = path.join(clientDistPath, 'index.html');
+  if (fs.existsSync(clientIndexHtml)) {
+    app.use(express.static(clientDistPath));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      res.sendFile(clientIndexHtml);
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
